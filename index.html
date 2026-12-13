@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#17152b">
+<meta name="description" content="Soulmate AI — a thoughtful, supportive multilingual chat companion.">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Soulmate AI</title>
+<style>
+:root{--bg:#10101c;--panel:#19182a;--panel2:#22213a;--text:#f5f3ff;--muted:#aaa7c2;--accent:#9c8cff;--accent2:#6f61d9;--line:#302e49}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#29234b 0,#10101c 44%);color:var(--text);font:16px system-ui,-apple-system,Segoe UI,sans-serif;min-height:100dvh}
+.app{max-width:760px;margin:auto;min-height:100dvh;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 14px env(safe-area-inset-bottom)}
+header{display:flex;align-items:center;gap:12px;padding:17px 4px 13px;border-bottom:1px solid var(--line)}
+.logo{width:43px;height:43px;border-radius:15px;background:linear-gradient(145deg,#b4a8ff,#6555ce);display:grid;place-items:center;font-size:22px;box-shadow:0 5px 22px #7564df55}
+h1{font-size:19px;margin:0}.sub{font-size:12px;color:var(--muted);margin-top:2px}.grow{flex:1}
+select,button,textarea{font:inherit}select{background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:12px;padding:9px}
+.notice{margin:12px 0 5px;padding:10px 12px;border:1px solid #464064;background:#1b1930;border-radius:13px;color:#c9c4e5;font-size:12px;line-height:1.45}
+.chat{flex:1;overflow:auto;padding:14px 2px 18px;display:flex;flex-direction:column;gap:13px}
+.welcome{margin:auto 0;text-align:center;padding:24px 12px;color:var(--muted)}
+.welcome .orb{font-size:38px;margin-bottom:10px}.welcome h2{color:var(--text);font-size:22px;margin:0 0 8px}.welcome p{max-width:440px;margin:auto;line-height:1.55}
+.msg{max-width:88%;padding:12px 14px;border-radius:17px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.bot{align-self:flex-start;background:var(--panel);border:1px solid var(--line);border-bottom-left-radius:5px}
+.user{align-self:flex-end;background:linear-gradient(135deg,#7669d5,#5548ad);border-bottom-right-radius:5px}
+.composer{padding:10px 0 calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:#10101ceF}
+.suggestions{display:flex;gap:8px;overflow:auto;padding:0 0 10px}.chip{white-space:nowrap;background:var(--panel);color:#d9d5f6;border:1px solid var(--line);border-radius:99px;padding:8px 11px;font-size:12px}
+.entry{display:flex;gap:8px;align-items:end;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:8px}
+textarea{resize:none;max-height:120px;min-height:42px;flex:1;background:transparent;border:0;outline:0;color:var(--text);padding:10px 5px}
+.send{border:0;border-radius:13px;background:var(--accent);color:#17132e;font-weight:700;padding:11px 15px;min-width:48px}
+.tools{display:flex;justify-content:space-between;align-items:center;padding:8px 3px 0;color:var(--muted);font-size:11px}
+.tools button{background:none;color:var(--muted);border:0;padding:6px}
+.typing{color:var(--muted);font-size:12px;padding-left:8px}
+@media(min-width:600px){.app{padding-left:22px;padding-right:22px}.msg{max-width:78%}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+ <div class="logo">✦</div>
+ <div><h1>Soulmate AI</h1><div class="sub" id="status">Thoughtful • Supportive • Multilingual</div></div>
+ <div class="grow"></div>
+ <select id="language" aria-label="Chat language">
+  <option value="en">English</option><option value="am">አማርኛ</option><option value="om">Afaan Oromoo</option>
+ </select>
+</header>
+<div class="notice" id="notice">I'm an AI companion, not a person. I can help you think things through, learn, plan, and feel heard. Avoid sharing passwords or private identifying information.</div>
+<main class="chat" id="chat" aria-live="polite">
+ <div class="welcome" id="welcome"><div class="orb">✧</div><h2 id="welcomeTitle">A thoughtful space to talk.</h2><p id="welcomeText">Ask a question, talk through a challenge, practice a language, or plan your next step. I'll do my best to be clear and supportive.</p></div>
+</main>
+<div class="composer">
+ <div class="suggestions" id="suggestions">
+  <button class="chip" data-prompt="Help me plan my day">Plan my day</button>
+  <button class="chip" data-prompt="I want to learn something new">Learn something</button>
+  <button class="chip" data-prompt="I need help thinking through a problem">Think through a problem</button>
+ </div>
+ <div class="entry"><textarea id="input" rows="1" placeholder="Write a message…" aria-label="Message"></textarea><button class="send" id="send" aria-label="Send message">➤</button></div>
+ <div class="tools"><span id="privacy">Chat history stays on this device in this demo.</span><button id="clear">Clear chat</button></div>
+</div>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+const copy={
+ en:{notice:"I'm an AI companion, not a person. I can help you think things through, learn, plan, and feel heard. Avoid sharing passwords or private identifying information.",welcome:"A thoughtful space to talk.",desc:"Ask a question, talk through a challenge, practice a language, or plan your next step. I'll do my best to be clear and supportive.",placeholder:"Write a message…",clear:"Clear chat",privacy:"Chat history stays on this device in this demo.",empty:"Write a message first.",greet:"Hi! I'm Soulmate AI. What's on your mind today?",fallback:"Thanks for sharing that. Let's take it one step at a time. What feels like the most important part to work on first?",error:"I couldn't reach the AI service. Please check your connection or try again later.",cleared:"Chat cleared."},
+ am:{notice:"እኔ ሰው ሳልሆን የAI ውይይት አጋዥ ነኝ። ለማሰብ፣ ለመማርና ለማቀድ ልረዳዎት እችላለሁ። የይለፍ ቃልዎን ወይም የግል መለያ መረጃዎን አያጋሩ።",welcome:"በነፃነት የሚወያዩበት ቦታ።",desc:"ጥያቄ ይጠይቁ፣ ችግርን አብረን እናስብ፣ ቋንቋ ይለማመዱ ወይም ቀጣይ እርምጃዎን ያቅዱ።",placeholder:"መልዕክብ ይጻፉ…",clear:"ውይይቱን አጽዳ",privacy:"በዚህ ሙከራ የውይይት ታሪክ በዚህ ስልክ ላይ ይቀመጣል።",empty:"መጀመሪያ መልዕክብ ይጻፉ።",greet:"ሰላም! እኔ Soulmate AI ነኝ። ዛሬ ምን ላይ ማውራት ይፈልጋሉ?",fallback:"ስላጋሩኝ አመሰግናለሁ። አንድ በአንድ እንመልከተው። መጀመሪያ ምን ላይ ብናተኩር ይሻላል?",error:"ከAI አገልግሎቱ ጋር መገናኘት አልተቻለም። ኢንተርኔትዎን ይፈትሹ።",cleared:"ውይይቱ ተጸድቷል።"},
+ om:{notice:"Ani nama osoo hin taane gargaaraa haasawa AI ti. Yaaduu, barachuu fi karoorsuu keessatti si gargaaruu nan danda'a. Jecha icciitii ykn odeeffannoo dhuunfaa hin qoodin.",welcome:"Bakka tasgabbaa'aa itti haasoftu.",desc:"Gaaffii gaafadhu, rakkoo irratti waliin yaadi, afaan shaakali ykn tarkaanfii itti aanu karoorsi.",placeholder:"Ergaa barreessi…",clear:"Haasawa qulqulleessi",privacy:"Seenaa haasawaa demo kana keessatti bilbila kee irratti qofa kuufama.",empty:"Jalqaba ergaa barreessi.",greet:"Akkam! Ani Soulmate AI dha. Har'a waa'ee maalii haasa'uu barbaadda?",fallback:"Waan kana naaf qooddeef galatoomi. Suuta suutaan haa ilaallu. Jalqaba maal irratti xiyyeeffachuun si gargaara?",error:"Tajaajila AI qunnamuu hin dandeenye. Intarneetii kee mirkaneessi.",cleared:"Haasawni qulqullaa'eera."}
+};
+let history=[];
+function lang(){return $('#language').value}
+function setLanguage(){const t=copy[lang()];$('#notice').textContent=t.notice;$('#welcomeTitle').textContent=t.welcome;$('#welcomeText').textContent=t.desc;$('#input').placeholder=t.placeholder;$('#clear').textContent=t.clear;$('#privacy').textContent=t.privacy;document.documentElement.lang=lang()}
+function add(text,who){$('#welcome')?.remove();const d=document.createElement('div');d.className='msg '+who;d.textContent=text;$('#chat').append(d);$('#chat').scrollTop=$('#chat').scrollHeight}
+async function send(text){text=(text||$('#input').value).trim();if(!text){return}$('#input').value='';add(text,'user');history.push({role:'user',content:text});
+ const typing=document.createElement('div');typing.className='typing';typing.textContent='Soulmate AI is thinking…';$('#chat').append(typing);
+ try{
+  const response=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:history,language:lang()})});
+  if(!response.ok)throw new Error('service unavailable');
+  const data=await response.json();const answer=data.reply||copy[lang()].fallback;typing.remove();add(answer,'bot');history.push({role:'assistant',content:answer});
+ }catch(e){typing.remove();const answer=copy[lang()].fallback+'\\n\\n('+copy[lang()].error+')';add(answer,'bot');history.push({role:'assistant',content:answer});}
+}
+$('#send').addEventListener('click',()=>send());
+$('#input').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
+$('#language').addEventListener('change',setLanguage);
+$('#clear').addEventListener('click',()=>{history=[];$('#chat').innerHTML='';const w=document.createElement('div');w.className='welcome';w.id='welcome';w.innerHTML='<div class="orb">✧</div><h2 id="welcomeTitle"></h2><p id="welcomeText"></p>';$('#chat').append(w);setLanguage()});
+document.querySelectorAll('.chip').forEach(b=>b.addEventListener('click',()=>send(b.dataset.prompt)));
+setLanguage();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>

@@ -1,0 +1,10 @@
+{
+  "name": "Soulmate AI",
+  "short_name": "Soulmate AI",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#10101c",
+  "theme_color": "#17152b",
+  "description": "A thoughtful, supportive multilingual AI chat companion.",
+  "icons": []
+}
